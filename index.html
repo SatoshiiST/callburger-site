@@ -13,6 +13,7 @@
   <link rel="preload" href="assets/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="menu.js" defer></script>
+  <script src="cart.js" defer></script>
   <script src="site.js" defer></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Callburger Smash & Fries","image":"https://satoshiist.github.io/callburger-site/assets/salao-callburger.webp","servesCuisine":"Hambúrgueres","telephone":"+55 17 99608-3366","hasMenu":"https://callburger.saipos.com/home","sameAs":["https://www.instagram.com/callburgeroficial/"],"address":{"@type":"PostalAddress","streetAddress":"Rua Pará, 1829, Centro","addressLocality":"Catanduva","addressRegion":"SP","postalCode":"15800-040","addressCountry":"BR"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"19:00","closes":"23:00"}}
@@ -44,9 +45,10 @@
         <a href="#visite">Como chegar</a>
       </nav>
       <div class="header-actions">
-        <a class="button button-red" href="https://callburger.saipos.com/home" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Pedir agora
-        </a>
+        <button class="button button-red cart-toggle" id="cart-open" type="button" aria-haspopup="dialog" aria-controls="cart-dialog" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+          <span class="cart-toggle-label">Carrinho</span><span id="cart-count" class="cart-count">0</span>
+        </button>
         <button class="menu-toggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="navegacao">
           <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
@@ -72,10 +74,10 @@
           <h1 class="display hero-heading" id="hero-title"><span>Smash de</span><span>verdade.</span></h1>
           <p class="hero-copy">Smash burgers artesanais, fritas crocantes e molhos da casa.</p>
           <div class="actions">
-            <a class="button button-red" href="https://callburger.saipos.com/home" target="_blank" rel="noopener">
-              <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Fazer pedido
+            <a class="button button-red" href="#cardapio">
+              <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Montar pedido
             </a>
-            <a class="button button-ghost" href="#cardapio">Ver cardápio</a>
+            <a class="button button-ghost" href="https://callburger.saipos.com/home" target="_blank" rel="noopener">Pedir direto na Saipos</a>
           </div>
         </div>
       </div>
@@ -92,7 +94,7 @@
     <section class="section wrap menu-section" id="cardapio" aria-labelledby="menu-title">
       <div class="section-heading">
         <h2 class="display" id="menu-title">Cardápio</h2>
-        <p>Escolha seu lanche e personalize o pedido no cardápio oficial.</p>
+        <p>Monte seu pedido e confirme os adicionais na Saipos.</p>
       </div>
       <div class="menu-controls" id="menu-controls" aria-label="Categorias do cardápio" hidden></div>
       <template id="menu-card">
@@ -103,9 +105,9 @@
           <div class="product-body">
             <div class="product-heading"><h3></h3><p class="price"></p></div>
             <p class="product-description"></p>
-            <a class="button button-red product-order">
-              <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Pedir
-            </a>
+            <button class="button button-red product-order" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> <span>Pedir</span>
+            </button>
           </div>
         </article>
       </template>
@@ -113,9 +115,7 @@
       <p id="menu-status" class="sr-only" role="status"></p>
       <div class="actions menu-actions">
         <button type="button" class="button button-ghost" id="menu-more" hidden>Ver mais itens</button>
-        <a class="button button-red" href="https://callburger.saipos.com/home" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Abrir cardápio de pedidos
-        </a>
+        <button class="button button-ghost" id="menu-cart-open" type="button" aria-haspopup="dialog" aria-controls="cart-dialog" hidden>Ver carrinho</button>
       </div>
       <div class="food-gallery">
         <figure>
@@ -161,30 +161,32 @@
       </div>
     </section>
 
-    <section class="section wrap reviews-section" id="avaliacoes" aria-labelledby="reviews-title">
-      <div class="section-heading">
-        <h2 class="display" id="reviews-title">Quem já foi</h2>
-        <p>Trechos de avaliações de clientes no Google</p>
-      </div>
-      <div class="review-grid">
-        <article class="review">
-          <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>
-          <blockquote>“Recomendo experimentar pudim de sobremesa.”</blockquote>
-          <footer><strong>Fabiano Brassioli</strong><span>Avaliação no Google</span></footer>
-        </article>
-        <article class="review">
-          <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>
-          <blockquote>“Fomos recebido muito bem, atendimento ótimo, lanche Maravilhoso, voltaremos mais vezes!!”</blockquote>
-          <footer><strong>Lívia Aparecida Fanela</strong><span>Avaliação no Google</span></footer>
-        </article>
-        <article class="review">
-          <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>
-          <blockquote>“Ambiente aconchegante, atendimento melhor ainda. […] Que batatinha perfeita!”</blockquote>
-          <footer><strong>Pâmela Souza</strong><span>Avaliação no Google</span></footer>
-        </article>
-      </div>
-      <div class="actions">
-        <a class="button button-ghost" href="https://search.google.com/local/reviews?placeid=ChIJS83IWLMfvJQRt-3gUv4Q6z0" target="_blank" rel="noopener">Ver avaliações no Google</a>
+    <section class="section reviews-section" id="avaliacoes" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 class="display" id="reviews-title">Quem já foi</h2>
+          <p>Trechos de avaliações de clientes no Google</p>
+        </div>
+        <div class="review-grid">
+          <article class="review">
+            <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>
+            <blockquote>“Recomendo experimentar pudim de sobremesa.”</blockquote>
+            <footer><strong>Fabiano Brassioli</strong><span>Avaliação no Google</span></footer>
+          </article>
+          <article class="review">
+            <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>
+            <blockquote>“Fomos recebido muito bem, atendimento ótimo, lanche Maravilhoso, voltaremos mais vezes!!”</blockquote>
+            <footer><strong>Lívia Aparecida Fanela</strong><span>Avaliação no Google</span></footer>
+          </article>
+          <article class="review">
+            <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>
+            <blockquote>“Ambiente aconchegante, atendimento melhor ainda. […] Que batatinha perfeita!”</blockquote>
+            <footer><strong>Pâmela Souza</strong><span>Avaliação no Google</span></footer>
+          </article>
+        </div>
+        <div class="actions">
+          <a class="button button-ghost" href="https://search.google.com/local/reviews?placeid=ChIJS83IWLMfvJQRt-3gUv4Q6z0" target="_blank" rel="noopener">Ver avaliações no Google</a>
+        </div>
       </div>
     </section>
 
@@ -228,6 +230,47 @@
       </a>
     </div>
   </footer>
+
+  <p class="sr-only" id="cart-live" role="status" aria-atomic="true"></p>
+  <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-panel">
+      <header class="cart-header">
+        <h2 id="cart-title" class="display">Seu carrinho</h2>
+        <button class="cart-icon-button" type="button" id="cart-close" aria-label="Fechar carrinho" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="cart-content">
+        <div class="cart-empty" id="cart-empty">
+          <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+          <p>Seu carrinho está vazio.</p>
+          <a class="button button-red" id="cart-return" href="#cardapio">Ver cardápio</a>
+        </div>
+        <ul class="cart-items" id="cart-items" aria-label="Produtos escolhidos" hidden></ul>
+      </div>
+      <footer class="cart-footer" id="cart-footer" hidden>
+        <div class="cart-total"><span>Subtotal estimado</span><strong id="cart-subtotal"></strong></div>
+        <p class="cart-note">A Saipos tem um carrinho próprio. Use os links de cada item para adicionar os produtos lá e confirmar preços, quantidades e adicionais.</p>
+        <button class="button button-ghost" id="cart-copy" type="button">Copiar lista</button>
+        <p class="cart-message" id="cart-message" role="status" hidden></p>
+        <textarea class="cart-copy-text" id="cart-copy-text" aria-label="Lista do pedido" readonly hidden></textarea>
+        <a class="button button-red" id="cart-checkout" href="https://callburger.saipos.com/home" target="_blank" rel="noopener">Continuar na Saipos</a>
+      </footer>
+    </div>
+  </dialog>
+  <template id="cart-item-template">
+    <li class="cart-item">
+      <div class="cart-item-photo"><img alt="" width="64" height="64"><svg class="icon" aria-hidden="true" hidden><use href="#i-bag"/></svg></div>
+      <div class="cart-item-info">
+        <a class="cart-item-name" target="_blank" rel="noopener"></a>
+        <span class="cart-item-price"></span>
+        <div class="cart-quantity">
+          <button type="button" data-change="-1">−</button><span></span><button type="button" data-change="1">+</button>
+        </div>
+      </div>
+      <button class="cart-icon-button cart-remove" type="button" data-change="remove"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </li>
+  </template>
 
   <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-caption">
     <button class="photo-close" type="button" aria-label="Fechar foto">

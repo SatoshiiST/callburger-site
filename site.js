@@ -29,7 +29,6 @@ const template = document.querySelector("#menu-card");
 const moreButton = document.querySelector("#menu-more");
 const status = document.querySelector("#menu-status");
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const orderBaseUrl = "https://callburger.saipos.com/home/";
 const itemsPerPage = 4;
 let categoryIndex = 0;
 let visibleCount = itemsPerPage;
@@ -52,9 +51,9 @@ function renderMenu() {
     card.querySelector(".price").textContent = currency.format(item.price);
     description.textContent = item.description;
     description.hidden = !item.description;
-    const orderLink = card.querySelector(".product-order");
-    orderLink.href = new URL(item.orderPath, orderBaseUrl).href;
-    orderLink.setAttribute("aria-label", `Pedir ${item.name} na Saipos`);
+    const orderButton = card.querySelector(".product-order");
+    orderButton.setAttribute("aria-label", `Adicionar ${item.name} ao carrinho`);
+    orderButton.addEventListener("click", () => window.CallburgerCart.add(item.orderPath, orderButton, img));
     return card;
   });
   menuItems.replaceChildren(...cards);
@@ -160,6 +159,6 @@ if (typeof IntersectionObserver === "function") {
     }
   }, { threshold: .12 });
 
-  document.querySelectorAll(".section-heading, .food-gallery, .house-gallery, .review-grid")
+  document.querySelectorAll(".section-heading, .food-gallery, .house-gallery, .review")
     .forEach(section => arrivals.observe(section));
 }
