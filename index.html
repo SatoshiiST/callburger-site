@@ -4,24 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Callburger Smash & Fries em Catanduva. Conheça o cardápio, peça online ou visite nosso salão na Rua Pará, 1829.">
-  <meta name="theme-color" content="#090404">
+  <meta name="theme-color" content="#f9f9f9">
   <meta property="og:title" content="Callburger | Smash de verdade">
   <meta property="og:description" content="Smash burgers, fritas e receitas da casa em Catanduva.">
   <link rel="canonical" href="https://satoshiist.github.io/callburger-site/">
   <title>Callburger | Smash &amp; Fries em Catanduva</title>
   <link rel="icon" href="assets/logo-callburger.jpg" type="image/jpeg">
   <link rel="preload" href="assets/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=4ead2174670a">
+  <link rel="stylesheet" href="styles.css?v=b96efdcd60dd">
   <script src="menu.js" defer></script>
   <script src="cart.js?v=589d501e04db" defer></script>
-  <script src="site.js?v=deddb5bb1903" defer></script>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js"}}
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" crossorigin="anonymous"></script>
-  <script type="module" src="burger-3d.js?v=a944069552f8"></script>
+  <script src="site.js?v=3476f40a06e4" defer></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Callburger Smash & Fries","image":"https://satoshiist.github.io/callburger-site/assets/salao-callburger.webp","servesCuisine":"Hambúrgueres","telephone":"+55 17 99608-3366","hasMenu":"https://callburger.saipos.com/home","sameAs":["https://www.instagram.com/callburgeroficial/"],"address":{"@type":"PostalAddress","streetAddress":"Rua Pará, 1829, Centro","addressLocality":"Catanduva","addressRegion":"SP","postalCode":"15800-040","addressCountry":"BR"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"19:00","closes":"23:00"}}
   </script>
@@ -63,10 +56,26 @@
     </div>
   </header>
 
-  <canvas class="burger-backdrop" id="burger-backdrop" aria-hidden="true" hidden></canvas>
   <main id="conteudo">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-stage wrap">
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-orbit orbit-left"></span>
+          <span class="hero-orbit orbit-right"></span>
+          <span class="hero-dot-field"></span>
+          <span class="hero-dot-field hero-dot-field-right"></span>
+          <div class="hero-burgers">
+            <div class="hero-food hero-left" data-cuts="41 54 66.5 77.5">
+              <img class="hero-food-original" src="assets/item-10470678.png" width="480" height="480" alt="" fetchpriority="high">
+            </div>
+            <div class="hero-food hero-right" data-cuts="46.5 57.5 66.4 76">
+              <img class="hero-food-original" src="assets/item-14400180.png" width="560" height="560" alt="" fetchpriority="high">
+            </div>
+            <div class="hero-food hero-small" data-cuts="53.5 61.5 70.3 77.3">
+              <img class="hero-food-original" src="assets/item-10470701.png" width="330" height="330" alt="">
+            </div>
+          </div>
+        </div>
         <div class="hero-content">
           <p class="eyebrow bracketed">Smash &amp; Fries em Catanduva</p>
           <h1 class="display hero-heading" id="hero-title"><span>Smash de</span><span>verdade.</span></h1>
@@ -77,11 +86,6 @@
             </a>
             <a class="button button-ghost" href="https://callburger.saipos.com/home" target="_blank" rel="noopener">Pedir direto na Saipos</a>
           </div>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <img class="hero-fallback" src="assets/item-10470658.png" width="700" height="700" alt="" fetchpriority="high">
-          <canvas class="hero-burger-canvas" id="hero-burger" hidden></canvas>
-          <p class="hero-scroll-hint">Role para montar</p>
         </div>
       </div>
     </section>
