@@ -11,10 +11,12 @@
   <title>Callburger | Smash &amp; Fries em Catanduva</title>
   <link rel="icon" href="assets/logo-callburger.jpg" type="image/jpeg">
   <link rel="preload" href="assets/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=b96efdcd60dd">
+  <link rel="stylesheet" href="styles.css?v=fcdec85b6ba6">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <script src="menu.js" defer></script>
   <script src="cart.js?v=589d501e04db" defer></script>
-  <script src="site.js?v=3476f40a06e4" defer></script>
+  <script src="site.js?v=8642f4bf3977" defer></script>
+  <script type="module" src="site-motion.js?v=71969ba6b5d3"></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Callburger Smash & Fries","image":"https://satoshiist.github.io/callburger-site/assets/salao-callburger.webp","servesCuisine":"Hambúrgueres","telephone":"+55 17 99608-3366","hasMenu":"https://callburger.saipos.com/home","sameAs":["https://www.instagram.com/callburgeroficial/"],"address":{"@type":"PostalAddress","streetAddress":"Rua Pará, 1829, Centro","addressLocality":"Catanduva","addressRegion":"SP","postalCode":"15800-040","addressCountry":"BR"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"19:00","closes":"23:00"}}
   </script>
@@ -54,6 +56,7 @@
         </button>
       </div>
     </div>
+    <span class="scroll-progress" aria-hidden="true"></span>
   </header>
 
   <main id="conteudo">
@@ -78,8 +81,11 @@
         </div>
         <div class="hero-content">
           <p class="eyebrow bracketed">Smash &amp; Fries em Catanduva</p>
-          <h1 class="display hero-heading" id="hero-title"><span>Smash de</span><span>verdade.</span></h1>
-          <p class="hero-copy">Smash burgers artesanais, fritas crocantes e molhos da casa.</p>
+          <h1 class="display hero-heading" id="hero-title">
+            <span class="hero-mask"><span class="hero-line">Smash de</span></span>
+            <span class="hero-mask"><span class="hero-line">verdade.</span></span>
+          </h1>
+          <p class="hero-copy hero-mask"><span class="hero-line">Smash burgers artesanais, fritas crocantes e molhos da casa.</span></p>
           <div class="actions">
             <a class="button button-red" href="#cardapio">
               <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Montar pedido
@@ -113,7 +119,7 @@
             <div class="product-heading"><h3></h3><p class="price"></p></div>
             <p class="product-description"></p>
             <button class="button button-red product-order" type="button">
-              <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> <span>Pedir</span>
+              <b class="product-button-face"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> <span>Pedir</span></b>
             </button>
           </div>
         </article>
