@@ -71,9 +71,9 @@ function splitBurgerPhotos(burgers) {
 
 function rainMiniBurgers(rain, burgers, play) {
   const viewportIsNarrow = window.matchMedia("(max-width: 780px)").matches;
-  const lanes = viewportIsNarrow ? [4, 84, 16, 92, 2, 76, 10, 87, 21] : [5, 83, 17, 91, 2, 73, 25, 96, 8, 78, 34, 65, 13, 86];
+  const lanes = viewportIsNarrow ? [12, 72, 32, 87, 52] : [8, 82, 27, 62, 47, 92, 17, 72, 37];
   const outlines = burgers.map(burger => getComputedStyle(burger).getPropertyValue("--burger-outline"));
-  const distance = rain.clientHeight + 120;
+  const distance = rain.clientHeight + 180;
   rain.replaceChildren();
 
   lanes.forEach((lane, index) => {
@@ -86,6 +86,8 @@ function rainMiniBurgers(rain, burgers, play) {
 
     sticker.className = "hero-mini";
     sticker.style.left = lane + "%";
+    sticker.style.setProperty("--mini-scale", [.94, 1.08, .85][index % 3]);
+    sticker.style.setProperty("--mini-entry", [.45, .72, 1][index % 3]);
     sticker.style.setProperty("--burger-outline", outlines[source]);
     sticker.append(image);
     rain.append(sticker);
@@ -94,13 +96,13 @@ function rainMiniBurgers(rain, burgers, play) {
       opacity: [0, .67, .67, 0],
       transform: [
         "translate3d(-50%, 0, 0) rotate(" + (-14 * lean) + "deg)",
-        "translate3d(" + (-50 + lean * 38) + "%, " + distance + "px, 0) rotate(" + (26 * lean) + "deg)"
+        "translate3d(" + (-50 + lean * (viewportIsNarrow ? 23 : 37)) + "%, " + distance + "px, 0) rotate(" + (26 * lean) + "deg)"
       ]
     }, {
-      opacity: { times: [0, .16, .78, 1], ease: "linear" },
-      transform: { ease: [.39, .3, .68, .9] },
-      duration: 1.13 + (index % 4) * .12,
-      delay: index * .063
+      opacity: { times: [0, .18, .78, 1], ease: "linear" },
+      transform: { ease: [.27, .23, .62, .84] },
+      duration: 2.28 + (index % 4) * .23,
+      delay: index * .17
     }).then(() => sticker.remove());
   });
 }

@@ -102,13 +102,23 @@ p, h1, h2, h3, figure, blockquote { margin: 0; }
   position: absolute; inset: 0 50%; width: 100vw; translate: -50% 0; overflow: clip; pointer-events: none;
 }
 .hero-mini {
-  position: absolute; top: -95px; width: clamp(46px, 6.4vw, 93px); opacity: 0;
+  --rain-size: calc(clamp(78px, 10.8vw, 154px) * var(--mini-scale, 1));
+  position: absolute; top: calc(-1 * var(--rain-size) * var(--mini-entry, 1));
+  width: var(--rain-size); opacity: 0;
   filter: drop-shadow(0 5px 3px rgb(105 47 24 / 18%));
 }
 .hero-mini img { clip-path: var(--burger-outline); }
 .hero-content { position: relative; z-index: 2; text-align: center; padding: 54px 0 63px; }
 .hero-content .button-red { background: var(--red-deep); }
 .hero-content .button-red:hover { background: #820714; }
+.hero-content .hero-saipos {
+  background-color: rgb(255 251 246 / 91%); color: var(--red-deep); border-color: var(--red-deep);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.hero-content .hero-saipos:is(:hover, :focus-visible) {
+  background-color: rgb(255 239 228 / 97%); color: var(--red-deep);
+}
 .eyebrow {
   color: var(--red); font-size: .8125rem; font-weight: 700; letter-spacing: .18em;
   text-transform: uppercase; line-height: 1.4;
