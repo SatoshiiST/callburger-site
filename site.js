@@ -12,9 +12,20 @@ function setNavigation(open) {
 menuToggle.addEventListener("click", () => {
   setNavigation(menuToggle.getAttribute("aria-expanded") !== "true");
 });
-nav.querySelectorAll("a").forEach(link => {
+const navigationLinks = nav.querySelectorAll("a");
+navigationLinks.forEach(link => {
   link.addEventListener("click", () => setNavigation(false));
 });
+
+function markNavigationSection() {
+  navigationLinks.forEach(link => {
+    if (link.hash === window.location.hash) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+window.addEventListener("hashchange", markNavigationSection);
+markNavigationSection();
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
     setNavigation(false);
@@ -43,6 +54,11 @@ function renderMenu() {
 
     if (item.photo) {
       img.src = item.photo;
+      photo.setAttribute("aria-label", "Zoom na foto de " + item.name);
+      photo.addEventListener("click", () => {
+        const zoomed = photo.getAttribute("aria-pressed") === "true";
+        photo.setAttribute("aria-pressed", String(!zoomed));
+      });
       img.addEventListener("error", () => photo.remove(), { once: true });
     } else {
       photo.remove();

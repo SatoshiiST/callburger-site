@@ -11,12 +11,12 @@
   <title>Callburger | Smash &amp; Fries em Catanduva</title>
   <link rel="icon" href="assets/logo-callburger.jpg" type="image/jpeg">
   <link rel="preload" href="assets/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=fcdec85b6ba6">
+  <link rel="stylesheet" href="styles.css?v=d3e9a5bcd3a5">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <script src="menu.js" defer></script>
   <script src="cart.js?v=589d501e04db" defer></script>
-  <script src="site.js?v=8642f4bf3977" defer></script>
-  <script type="module" src="site-motion.js?v=71969ba6b5d3"></script>
+  <script src="site.js?v=a9b1a91505a0" defer></script>
+  <script type="module" src="site-motion.js?v=4ff980cd960e"></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Callburger Smash & Fries","image":"https://satoshiist.github.io/callburger-site/assets/salao-callburger.webp","servesCuisine":"Hambúrgueres","telephone":"+55 17 99608-3366","hasMenu":"https://callburger.saipos.com/home","sameAs":["https://www.instagram.com/callburgeroficial/"],"address":{"@type":"PostalAddress","streetAddress":"Rua Pará, 1829, Centro","addressLocality":"Catanduva","addressRegion":"SP","postalCode":"15800-040","addressCountry":"BR"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"19:00","closes":"23:00"}}
   </script>
@@ -62,19 +62,20 @@
   <main id="conteudo">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-stage wrap">
+        <div class="hero-rain" aria-hidden="true"></div>
         <div class="hero-art" aria-hidden="true">
           <span class="hero-orbit orbit-left"></span>
           <span class="hero-orbit orbit-right"></span>
           <span class="hero-dot-field"></span>
           <span class="hero-dot-field hero-dot-field-right"></span>
           <div class="hero-burgers">
-            <div class="hero-food hero-left" data-cuts="41 54 66.5 77.5">
+            <div class="hero-food hero-left">
               <img class="hero-food-original" src="assets/item-10470678.png" width="480" height="480" alt="" fetchpriority="high">
             </div>
-            <div class="hero-food hero-right" data-cuts="46.5 57.5 66.4 76">
+            <div class="hero-food hero-right">
               <img class="hero-food-original" src="assets/item-14400180.png" width="560" height="560" alt="" fetchpriority="high">
             </div>
-            <div class="hero-food hero-small" data-cuts="53.5 61.5 70.3 77.3">
+            <div class="hero-food hero-small">
               <img class="hero-food-original" src="assets/item-10470701.png" width="330" height="330" alt="">
             </div>
           </div>
@@ -112,15 +113,18 @@
       <div class="menu-controls" id="menu-controls" aria-label="Categorias do cardápio" hidden></div>
       <template id="menu-card">
         <article class="product">
-          <div class="product-photo">
+          <button class="product-photo" type="button" aria-pressed="false">
             <img alt="" loading="lazy" width="480" height="360">
-          </div>
+          </button>
           <div class="product-body">
-            <div class="product-heading"><h3></h3><p class="price"></p></div>
+            <h3></h3>
             <p class="product-description"></p>
-            <button class="button button-red product-order" type="button">
-              <b class="product-button-face"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> <span>Pedir</span></b>
-            </button>
+            <div class="product-footer">
+              <p class="price"></p>
+              <button class="button button-red product-order" type="button">
+                <b class="product-button-face"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> <span>Pedir</span></b>
+              </button>
+            </div>
           </div>
         </article>
       </template>

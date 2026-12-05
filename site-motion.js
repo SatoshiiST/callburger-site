@@ -1,31 +1,107 @@
 import { animate, inView, scroll, stagger } from "https://cdn.jsdelivr.net/npm/motion@11/+esm";
 
 const softEase = [.2, .75, .3, 1];
-const photoSpring = { type: "spring", stiffness: 295, damping: 24, mass: .72 };
 const buttonSpring = { type: "spring", stiffness: 415, damping: 22, mass: .64 };
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-function splitBurgerPhotos(photos) {
-  photos.forEach(burger => {
+// Percentages traced along the visible ingredient edges in each original photo.
+const burgerProfiles = [
+  {
+    x: [0, 16, 20, 25, 31, 37, 43, 49, 55, 61, 67, 73, 79, 85, 100],
+    cuts: [
+      [41.8, 41.8, 40.7, 39.4, 38.7, 38.4, 37.8, 37.2, 37.5, 38.1, 39.4, 40.5, 41.8, 43.9, 43.9],
+      [55.3, 55.3, 54.5, 53.2, 51.3, 50.1, 48.5, 49.4, 50.7, 51.4, 51.6, 52.7, 53.5, 54.8, 54.8],
+      [59.4, 59.4, 59.1, 57.7, 55.9, 54.9, 55.4, 54.5, 54.6, 56.0, 56.5, 56.7, 58.1, 60.1, 60.1],
+      [64.6, 64.6, 64.4, 63.5, 62.7, 61.2, 61.1, 60.3, 60.7, 60.6, 61.8, 61.6, 62.5, 64.4, 64.4],
+      [68.6, 68.6, 69.5, 69.0, 70.5, 71.1, 70.1, 69.8, 69.9, 68.7, 67.6, 68.3, 67.6, 67.1, 67.1],
+      [71.9, 71.9, 75.6, 77.1, 77.6, 79.6, 80.5, 80.9, 80.0, 78.8, 77.9, 76.1, 73.3, 71.2, 71.2]
+    ]
+  },
+  {
+    x: [0, 12, 17, 22, 28, 34, 42, 49, 56, 63, 69, 75, 81, 87, 100],
+    cuts: [
+      [46, 46, 46.6, 46.1, 46.4, 45.9, 45.4, 45.7, 45.9, 46.2, 45.7, 46.1, 46.3, 47, 47],
+      [56.3, 56.5, 57.2, 57.5, 57.4, 57.8, 55.8, 54.9, 55.5, 54.2, 53.6, 54.3, 55.2, 55.7, 55.7],
+      [65, 64.3, 64.7, 65.3, 64.3, 65.1, 64.4, 64.7, 64.3, 64.6, 64.5, 64.1, 63.7, 64.1, 64.1],
+      [70.1, 70, 69.5, 69.8, 71.6, 70.3, 69.4, 69.4, 69.8, 70.5, 70.1, 68.9, 68.3, 69.2, 69.2],
+      [74, 74, 73.5, 76.5, 79.8, 77.3, 76.9, 77.3, 76.7, 78.6, 77.1, 76.5, 73.9, 72.5, 72.5]
+    ]
+  },
+  {
+    x: [0, 16, 21, 26, 33, 40, 47, 54, 60, 66, 73, 80, 87, 94, 100],
+    cuts: [
+      [54, 54.2, 54.7, 54.8, 54.5, 54.0, 53.8, 54.2, 54.8, 54.5, 54.9, 54.7, 54.3, 53, 53],
+      [60, 59.8, 62.8, 62.6, 61.2, 58.9, 58.0, 59.0, 59.9, 61.0, 62.3, 62.5, 61.9, 61.4, 61.4],
+      [67, 66.8, 67.0, 69.9, 68.8, 67.6, 66.4, 66.2, 66.3, 67.5, 68.0, 68.8, 67.4, 67.0, 67.0],
+      [74.4, 74, 73.3, 75.0, 76.7, 77.3, 77.8, 77.9, 78.1, 77.3, 76.6, 74.9, 73.3, 73.0, 73.0]
+    ]
+  }
+];
+
+function splitBurgerPhotos(burgers) {
+  burgers.forEach((burger, index) => {
     if (burger.querySelector(".hero-slice")) return;
     const photo = burger.querySelector(".hero-food-original");
-    const cuts = [0, ...burger.dataset.cuts.split(" ").map(Number), 100];
-    const center = (cuts.length - 2) / 2;
+    const { x, cuts } = burgerProfiles[index];
+    const edges = [x.map(() => 0), ...cuts, x.map(() => 100)];
+    const center = (edges.length - 2) / 2;
 
-    for (let i = 0; i < cuts.length - 1; i++) {
+    for (let layer = 0; layer < edges.length - 1; layer++) {
       const slice = document.createElement("span");
       slice.className = "hero-slice";
-      // A small overlap covers subpixel seams as the slices meet.
-      slice.style.setProperty("--slice-top", Math.max(0, cuts[i] - .4) + "%");
-      slice.style.setProperty("--slice-bottom", Math.max(0, 100 - cuts[i + 1] - .4) + "%");
-      slice.style.setProperty("--slice-position", i - center);
+      slice.style.setProperty("--slice-position", layer - center);
+
+      // Keep a little overlap so the original image and the closed layers align.
+      const top = x.map((point, i) => point + "% " + Math.max(0, edges[layer][i] - .42) + "%");
+      const bottom = x.map((point, i) => point + "% " + Math.min(100, edges[layer + 1][i] + .42) + "%").reverse();
+      const ingredient = document.createElement("span");
+      ingredient.className = "hero-ingredient";
+      ingredient.style.setProperty("--ingredient-shape", "polygon(" + [...top, ...bottom].join(", ") + ")");
+
       const copy = photo.cloneNode();
       copy.removeAttribute("class");
       copy.removeAttribute("fetchpriority");
-      slice.append(copy);
+      ingredient.append(copy);
+      slice.append(ingredient);
       burger.append(slice);
     }
+  });
+}
+
+function rainMiniBurgers(rain, burgers, play) {
+  const viewportIsNarrow = window.matchMedia("(max-width: 780px)").matches;
+  const lanes = viewportIsNarrow ? [4, 84, 16, 92, 2, 76, 10, 87, 21] : [5, 83, 17, 91, 2, 73, 25, 96, 8, 78, 34, 65, 13, 86];
+  const outlines = burgers.map(burger => getComputedStyle(burger).getPropertyValue("--burger-outline"));
+  const distance = rain.clientHeight + 120;
+  rain.replaceChildren();
+
+  lanes.forEach((lane, index) => {
+    const source = index % burgers.length;
+    const sticker = document.createElement("span");
+    const lean = index % 2 ? 1 : -1;
+    const image = burgers[source].querySelector(".hero-food-original").cloneNode();
+    image.removeAttribute("class");
+    image.removeAttribute("fetchpriority");
+
+    sticker.className = "hero-mini";
+    sticker.style.left = lane + "%";
+    sticker.style.setProperty("--burger-outline", outlines[source]);
+    sticker.append(image);
+    rain.append(sticker);
+
+    play(sticker, {
+      opacity: [0, .67, .67, 0],
+      transform: [
+        "translate3d(-50%, 0, 0) rotate(" + (-14 * lean) + "deg)",
+        "translate3d(" + (-50 + lean * 38) + "%, " + distance + "px, 0) rotate(" + (26 * lean) + "deg)"
+      ]
+    }, {
+      opacity: { times: [0, .16, .78, 1], ease: "linear" },
+      transform: { ease: [.39, .3, .68, .9] },
+      duration: 1.13 + (index % 4) * .12,
+      delay: index * .063
+    }).then(() => sticker.remove());
   });
 }
 
@@ -46,13 +122,26 @@ function animateHero(play, cleanups) {
     resetVisuals(lines);
   });
 
-  if (!CSS.supports("clip-path", "inset(0)")) return;
+  if (!CSS.supports("clip-path", "polygon(0 0, 100% 0, 0 100%)") || !CSS.supports("overflow", "clip")) return;
+  const stage = hero.querySelector(".hero-stage");
+  const header = document.querySelector(".site-header");
+  const rain = hero.querySelector(".hero-rain");
   const burgers = [...hero.querySelectorAll(".hero-food")];
   splitBurgerPhotos(burgers);
+  hero.classList.add("is-scroll-pinned");
 
   let lastSpread;
+  let lastProgress;
+  let showerPlayed = false;
   function updateSpread(progress) {
-    const phase = Math.max(0, Math.min(1, progress / .43));
+    if (progress < .04) showerPlayed = false;
+    if (!showerPlayed && lastProgress < .17 && progress >= .17 && progress < .98) {
+      showerPlayed = true;
+      rainMiniBurgers(rain, burgers, play);
+    }
+    lastProgress = progress;
+
+    const phase = Math.max(0, Math.min(1, progress / .93));
     const spread = 1 - phase * phase * (3 - 2 * phase);
     if (lastSpread === spread) return;
     hero.style.setProperty("--hero-spread", spread);
@@ -60,10 +149,36 @@ function animateHero(play, cleanups) {
     lastSpread = spread;
   }
 
-  const bounds = hero.getBoundingClientRect();
-  updateSpread(-bounds.top / bounds.height);
   const assembly = animate(0, 1, { autoplay: false, duration: 1, ease: "linear", onUpdate: updateSpread });
-  const detachAssembly = scroll(assembly, { target: hero, offset: ["start start", "end start"] });
+  let detachAssembly = () => {};
+  let previousTop;
+  let previousHeight;
+  function syncPin() {
+    const stageHeight = stage.offsetHeight;
+    const headerHeight = header.getBoundingClientRect().height;
+    // Reveal the bottom of the hero before pinning it on very short screens.
+    const pinTop = Math.min(headerHeight, window.innerHeight - stageHeight);
+    if (pinTop === previousTop && stageHeight === previousHeight) return;
+    previousTop = pinTop;
+    previousHeight = stageHeight;
+
+    hero.style.setProperty("--hero-pin-top", pinTop + "px");
+    hero.style.setProperty("--hero-stage-height", stageHeight + "px");
+    const runway = Math.max(1, hero.offsetHeight - stageHeight);
+    updateSpread(Math.max(0, Math.min(1, (pinTop - hero.getBoundingClientRect().top) / runway)));
+
+    detachAssembly();
+    detachAssembly = scroll(assembly, {
+      target: hero,
+      offset: ["start " + pinTop + "px", "end " + (pinTop + stageHeight) + "px"]
+    });
+  }
+
+  syncPin();
+  const pinSize = typeof ResizeObserver === "function" ? new ResizeObserver(syncPin) : null;
+  pinSize?.observe(stage);
+  pinSize?.observe(header);
+  window.addEventListener("resize", syncPin);
 
   const floats = burgers.map((burger, index) => {
     const lift = [5, 7, 4][index];
@@ -78,11 +193,14 @@ function animateHero(play, cleanups) {
 
   cleanups.push(() => {
     stopWatchingHero();
+    pinSize?.disconnect();
+    window.removeEventListener("resize", syncPin);
     detachAssembly();
     assembly.stop();
     floats.forEach(animation => animation.stop());
-    hero.classList.remove("is-exploded");
-    hero.style.removeProperty("--hero-spread");
+    hero.classList.remove("is-exploded", "is-scroll-pinned");
+    ["--hero-spread", "--hero-pin-top", "--hero-stage-height"].forEach(property => hero.style.removeProperty(property));
+    rain.replaceChildren();
     resetVisuals(burgers);
   });
 }
@@ -135,93 +253,6 @@ function animateArrivals(play, cleanups) {
 function isInside(event, bounds) {
   return event.clientX >= bounds.left && event.clientX <= bounds.right
     && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-}
-
-function animateProductPhotos(play, signal, cleanups) {
-  const grid = document.querySelector("#menu-items");
-  const animations = new WeakMap();
-  const pressedPhotos = new Map();
-  const isMouse = event => finePointer.matches && event.pointerType === "mouse";
-
-  function lift(card, scale, y, options = photoSpring, staysUp = scale !== 1) {
-    const image = card.querySelector(".product-photo img");
-    if (!image) return;
-
-    card.classList.add("photo-raised");
-    const animation = play(image, { scale, y }, options);
-    animations.set(card, animation);
-    if (!staysUp) animation.then(() => {
-      if (animations.get(card) === animation) card.classList.remove("photo-raised");
-    });
-  }
-
-  function untilted(card) {
-    card.style.removeProperty("--photo-pitch");
-    card.style.removeProperty("--photo-yaw");
-  }
-
-  const cardFrom = event => event.target.closest(".product");
-  grid.addEventListener("pointerover", event => {
-    const card = cardFrom(event);
-    if (card && isMouse(event) && !card.contains(event.relatedTarget)) lift(card, 1.12, -10);
-  }, { signal });
-  grid.addEventListener("pointermove", event => {
-    const card = cardFrom(event);
-    if (!card || !isMouse(event) || !card.classList.contains("photo-raised")) return;
-    const box = card.getBoundingClientRect();
-    card.style.setProperty("--photo-pitch", (3 - 6 * ((event.clientY - box.top) / box.height)) + "deg");
-    card.style.setProperty("--photo-yaw", (6 * ((event.clientX - box.left) / box.width) - 3) + "deg");
-  }, { signal, passive: true });
-  grid.addEventListener("pointerout", event => {
-    const card = cardFrom(event);
-    if (!card || !isMouse(event) || card.contains(event.relatedTarget)) return;
-    untilted(card);
-    lift(card, 1, 0);
-  }, { signal });
-  function cardAtPhoto(event) {
-    const card = cardFrom(event);
-    const photo = card?.querySelector(".product-photo");
-    return photo && isInside(event, photo.getBoundingClientRect()) ? card : null;
-  }
-
-  grid.addEventListener("pointerdown", event => {
-    const card = cardAtPhoto(event);
-    if (!card || event.button !== 0) return;
-    pressedPhotos.set(event.pointerId, card);
-    lift(card, 1.14, -12);
-  }, { signal });
-
-  function releasePhoto(event) {
-    const card = pressedPhotos.get(event.pointerId);
-    if (!card) return;
-    pressedPhotos.delete(event.pointerId);
-    if (!card.isConnected) return;
-
-    const hovered = event.type !== "pointercancel" && isMouse(event) && card.matches(":hover");
-    if (!hovered) untilted(card);
-    lift(card, hovered ? 1.12 : 1, hovered ? -10 : 0);
-  }
-
-  document.addEventListener("pointerup", releasePhoto, { signal });
-  document.addEventListener("pointercancel", releasePhoto, { signal });
-
-  grid.addEventListener("click", event => {
-    const card = cardAtPhoto(event);
-    if (!event.detail || !card) return;
-    // The existing card action still receives the click.
-    const hovered = finePointer.matches && event.pointerType === "mouse" && card.matches(":hover");
-    lift(card, [null, 1.18, hovered ? 1.12 : 1], [null, -15, hovered ? -10 : 0], {
-      duration: .37, times: [0, .34, 1], ease: softEase
-    }, hovered);
-  }, { signal });
-
-  cleanups.push(() => {
-    grid.querySelectorAll(".product").forEach(card => {
-      untilted(card);
-      card.classList.remove("photo-raised");
-    });
-    resetVisuals(grid.querySelectorAll(".product-photo img"));
-  });
 }
 
 const actionSelector = ".hero .actions .button, .menu-section .button";
@@ -296,7 +327,6 @@ function updateMotionMode() {
   document.body.classList.add("motion-enabled");
   animateHero(play, cleanups);
   animateArrivals(play, cleanups);
-  animateProductPhotos(play, listeners.signal, cleanups);
   animateActions(play, listeners.signal, cleanups);
 
   const meter = document.querySelector(".scroll-progress");
