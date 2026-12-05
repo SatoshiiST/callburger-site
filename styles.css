@@ -98,16 +98,6 @@ p, h1, h2, h3, figure, blockquote { margin: 0; }
   position: sticky; top: var(--hero-pin-top, var(--header-height));
   min-height: calc(100svh - var(--header-height));
 }
-.hero-rain {
-  position: absolute; inset: 0 50%; width: 100vw; translate: -50% 0; overflow: clip; pointer-events: none;
-}
-.hero-mini {
-  --rain-size: calc(clamp(78px, 10.8vw, 154px) * var(--mini-scale, 1));
-  position: absolute; top: calc(-1 * var(--rain-size) * var(--mini-entry, 1));
-  width: var(--rain-size); opacity: 0;
-  filter: drop-shadow(0 5px 3px rgb(105 47 24 / 18%));
-}
-.hero-mini img { clip-path: var(--burger-outline); }
 .hero-content { position: relative; z-index: 2; text-align: center; padding: 54px 0 63px; }
 .hero-content .button-red { background: var(--red-deep); }
 .hero-content .button-red:hover { background: #820714; }
@@ -465,14 +455,6 @@ figcaption { color: var(--muted); font-size: .875rem; margin-top: 8px; }
 
 @media (min-width: 1001px) {
   .hero.is-scroll-pinned .hero-right { bottom: -4%; }
-}
-@media (max-width: 780px) and (min-height: 740px) {
-  .hero.is-scroll-pinned .hero-content { padding-top: clamp(60px, 9.1svh, 92px); }
-  .hero.is-scroll-pinned .hero-art { bottom: 7.5svh; }
-}
-@media (max-width: 780px) and (max-height: 640px) {
-  .hero.is-scroll-pinned .hero-content { padding-top: 32px; padding-bottom: 152px; }
-  .hero.is-scroll-pinned .hero-heading { margin-block: 17px; }
 }
 @media (min-width: 781px) and (max-height: 570px) {
   .hero.is-scroll-pinned .hero-heading { font-size: min(11vw, 20svh); }

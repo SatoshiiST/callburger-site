@@ -69,44 +69,6 @@ function splitBurgerPhotos(burgers) {
   });
 }
 
-function rainMiniBurgers(rain, burgers, play) {
-  const viewportIsNarrow = window.matchMedia("(max-width: 780px)").matches;
-  const lanes = viewportIsNarrow ? [12, 72, 32, 87, 52] : [8, 82, 27, 62, 47, 92, 17, 72, 37];
-  const outlines = burgers.map(burger => getComputedStyle(burger).getPropertyValue("--burger-outline"));
-  const distance = rain.clientHeight + 180;
-  rain.replaceChildren();
-
-  lanes.forEach((lane, index) => {
-    const source = index % burgers.length;
-    const sticker = document.createElement("span");
-    const lean = index % 2 ? 1 : -1;
-    const image = burgers[source].querySelector(".hero-food-original").cloneNode();
-    image.removeAttribute("class");
-    image.removeAttribute("fetchpriority");
-
-    sticker.className = "hero-mini";
-    sticker.style.left = lane + "%";
-    sticker.style.setProperty("--mini-scale", [.94, 1.08, .85][index % 3]);
-    sticker.style.setProperty("--mini-entry", [.45, .72, 1][index % 3]);
-    sticker.style.setProperty("--burger-outline", outlines[source]);
-    sticker.append(image);
-    rain.append(sticker);
-
-    play(sticker, {
-      opacity: [0, .67, .67, 0],
-      transform: [
-        "translate3d(-50%, 0, 0) rotate(" + (-14 * lean) + "deg)",
-        "translate3d(" + (-50 + lean * (viewportIsNarrow ? 23 : 37)) + "%, " + distance + "px, 0) rotate(" + (26 * lean) + "deg)"
-      ]
-    }, {
-      opacity: { times: [0, .18, .78, 1], ease: "linear" },
-      transform: { ease: [.27, .23, .62, .84] },
-      duration: 2.28 + (index % 4) * .23,
-      delay: index * .17
-    }).then(() => sticker.remove());
-  });
-}
-
 function animateHero(play, cleanups) {
   const hero = document.querySelector(".hero");
   const lines = [...hero.querySelectorAll(".hero-line")];
@@ -124,25 +86,17 @@ function animateHero(play, cleanups) {
     resetVisuals(lines);
   });
 
-  if (!CSS.supports("clip-path", "polygon(0 0, 100% 0, 0 100%)") || !CSS.supports("overflow", "clip")) return;
+  if (!CSS.supports("clip-path", "polygon(0 0, 100% 0, 0 100%)")) return;
   const stage = hero.querySelector(".hero-stage");
+  const art = hero.querySelector(".hero-art");
   const header = document.querySelector(".site-header");
-  const rain = hero.querySelector(".hero-rain");
+  const handheld = window.matchMedia("(max-width: 780px), (max-width: 1024px) and (pointer: coarse)");
+  const canPin = CSS.supports("overflow", "clip");
   const burgers = [...hero.querySelectorAll(".hero-food")];
   splitBurgerPhotos(burgers);
-  hero.classList.add("is-scroll-pinned");
 
   let lastSpread;
-  let lastProgress;
-  let showerPlayed = false;
   function updateSpread(progress) {
-    if (progress < .04) showerPlayed = false;
-    if (!showerPlayed && lastProgress < .17 && progress >= .17 && progress < .98) {
-      showerPlayed = true;
-      rainMiniBurgers(rain, burgers, play);
-    }
-    lastProgress = progress;
-
     const phase = Math.max(0, Math.min(1, progress / .93));
     const spread = 1 - phase * phase * (3 - 2 * phase);
     if (lastSpread === spread) return;
@@ -153,34 +107,46 @@ function animateHero(play, cleanups) {
 
   const assembly = animate(0, 1, { autoplay: false, duration: 1, ease: "linear", onUpdate: updateSpread });
   let detachAssembly = () => {};
-  let previousTop;
-  let previousHeight;
-  function syncPin() {
-    const stageHeight = stage.offsetHeight;
-    const headerHeight = header.getBoundingClientRect().height;
-    // Reveal the bottom of the hero before pinning it on very short screens.
-    const pinTop = Math.min(headerHeight, window.innerHeight - stageHeight);
-    if (pinTop === previousTop && stageHeight === previousHeight) return;
-    previousTop = pinTop;
-    previousHeight = stageHeight;
+  let lastStart;
+  let lastEnd;
+  function syncAssembly() {
+    const pinned = canPin && !handheld.matches;
+    hero.classList.toggle("is-scroll-pinned", pinned);
 
-    hero.style.setProperty("--hero-pin-top", pinTop + "px");
-    hero.style.setProperty("--hero-stage-height", stageHeight + "px");
-    const runway = Math.max(1, hero.offsetHeight - stageHeight);
-    updateSpread(Math.max(0, Math.min(1, (pinTop - hero.getBoundingClientRect().top) / runway)));
+    const stageHeight = stage.offsetHeight;
+    const heroHeight = hero.offsetHeight;
+    const headerHeight = header.getBoundingClientRect().height;
+    const revealDelay = Math.max(0, headerHeight + art.offsetTop - window.innerHeight * .82);
+    const start = pinned ? Math.min(headerHeight, window.innerHeight - stageHeight) : headerHeight - revealDelay;
+    const travel = Math.max(1, pinned ? heroHeight - stageHeight : Math.min(220, heroHeight * .39));
+    const end = start + heroHeight - travel;
+
+    if (pinned) {
+      hero.style.setProperty("--hero-pin-top", start + "px");
+      hero.style.setProperty("--hero-stage-height", stageHeight + "px");
+    } else {
+      hero.style.removeProperty("--hero-pin-top");
+      hero.style.removeProperty("--hero-stage-height");
+    }
+
+    if (start === lastStart && end === lastEnd) return;
+    lastStart = start;
+    lastEnd = end;
+    updateSpread(Math.max(0, Math.min(1, (start - hero.getBoundingClientRect().top) / travel)));
 
     detachAssembly();
     detachAssembly = scroll(assembly, {
       target: hero,
-      offset: ["start " + pinTop + "px", "end " + (pinTop + stageHeight) + "px"]
+      offset: ["start " + start + "px", "end " + end + "px"]
     });
   }
 
-  syncPin();
-  const pinSize = typeof ResizeObserver === "function" ? new ResizeObserver(syncPin) : null;
-  pinSize?.observe(stage);
-  pinSize?.observe(header);
-  window.addEventListener("resize", syncPin);
+  syncAssembly();
+  const assemblySize = typeof ResizeObserver === "function" ? new ResizeObserver(syncAssembly) : null;
+  assemblySize?.observe(stage);
+  assemblySize?.observe(header);
+  window.addEventListener("resize", syncAssembly);
+  handheld.addEventListener("change", syncAssembly);
 
   const floats = burgers.map((burger, index) => {
     const lift = [5, 7, 4][index];
@@ -195,14 +161,14 @@ function animateHero(play, cleanups) {
 
   cleanups.push(() => {
     stopWatchingHero();
-    pinSize?.disconnect();
-    window.removeEventListener("resize", syncPin);
+    assemblySize?.disconnect();
+    window.removeEventListener("resize", syncAssembly);
+    handheld.removeEventListener("change", syncAssembly);
     detachAssembly();
     assembly.stop();
     floats.forEach(animation => animation.stop());
     hero.classList.remove("is-exploded", "is-scroll-pinned");
     ["--hero-spread", "--hero-pin-top", "--hero-stage-height"].forEach(property => hero.style.removeProperty(property));
-    rain.replaceChildren();
     resetVisuals(burgers);
   });
 }
