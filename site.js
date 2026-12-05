@@ -114,43 +114,9 @@ if (typeof photoDialog.showModal === "function") {
   });
 }
 
-const hero = document.querySelector(".hero");
-const burgers = hero.querySelector(".hero-burgers");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const jumpThreshold = 24;
-let hasJumped = window.scrollY >= jumpThreshold;
-let burgerJump;
-
-if (typeof burgers.animate === "function") {
-  window.addEventListener("scroll", () => {
-    const position = window.scrollY;
-    if (position <= 4) hasJumped = false;
-    if (hasJumped || position < jumpThreshold || reducedMotion.matches) return;
-
-    hasJumped = true;
-    if (hero.getBoundingClientRect().bottom <= 180) return;
-
-    burgerJump?.cancel();
-    burgerJump = burgers.animate([
-      { transform: "translateY(0)", offset: 0, easing: "cubic-bezier(.16,.82,.34,1)" },
-      { transform: "translateY(-34px)", offset: .36, easing: "ease-in" },
-      { transform: "translateY(0)", offset: .76, easing: "ease-out" },
-      { transform: "translateY(-5px)", offset: .87, easing: "ease-in" },
-      { transform: "translateY(0)", offset: 1 }
-    ], { duration: 660 });
-  }, { passive: true });
-
-  reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) burgerJump?.cancel();
-  });
-}
 
 if (typeof IntersectionObserver === "function") {
-  const heroVisibility = new IntersectionObserver(([entry]) => {
-    burgers.classList.toggle("is-outside", !entry.isIntersecting);
-  });
-  heroVisibility.observe(hero);
-
   const arrivals = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
