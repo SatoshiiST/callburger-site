@@ -11,9 +11,9 @@
   <title>Callburger | Smash &amp; Fries em Catanduva</title>
   <link rel="icon" href="assets/logo-callburger.jpg" type="image/jpeg">
   <link rel="preload" href="assets/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=291ed4d9d9bf">
   <script src="menu.js" defer></script>
-  <script src="cart.js" defer></script>
+  <script src="cart.js?v=589d501e04db" defer></script>
   <script src="site.js" defer></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Callburger Smash & Fries","image":"https://satoshiist.github.io/callburger-site/assets/salao-callburger.webp","servesCuisine":"Hambúrgueres","telephone":"+55 17 99608-3366","hasMenu":"https://callburger.saipos.com/home","sameAs":["https://www.instagram.com/callburgeroficial/"],"address":{"@type":"PostalAddress","streetAddress":"Rua Pará, 1829, Centro","addressLocality":"Catanduva","addressRegion":"SP","postalCode":"15800-040","addressCountry":"BR"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"19:00","closes":"23:00"}}
@@ -250,11 +250,11 @@
       </div>
       <footer class="cart-footer" id="cart-footer" hidden>
         <div class="cart-total"><span>Subtotal estimado</span><strong id="cart-subtotal"></strong></div>
-        <p class="cart-note">A Saipos tem um carrinho próprio. Use os links de cada item para adicionar os produtos lá e confirmar preços, quantidades e adicionais.</p>
-        <button class="button button-ghost" id="cart-copy" type="button">Copiar lista</button>
-        <p class="cart-message" id="cart-message" role="status" hidden></p>
-        <textarea class="cart-copy-text" id="cart-copy-text" aria-label="Lista do pedido" readonly hidden></textarea>
-        <a class="button button-red" id="cart-checkout" href="https://callburger.saipos.com/home" target="_blank" rel="noopener">Continuar na Saipos</a>
+        <a class="button button-red" id="cart-whatsapp" href="https://wa.me/5517996083366" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Pedir pelo WhatsApp
+        </a>
+        <a class="button button-ghost" id="cart-checkout" href="https://callburger.saipos.com/home" target="_blank" rel="noopener" aria-describedby="cart-saipos-note">Abrir cardápio na Saipos</a>
+        <p class="cart-note" id="cart-saipos-note">Para pedir pela Saipos, abra os produtos pelos nomes acima e adicione cada item à sacola oficial.</p>
       </footer>
     </div>
   </dialog>

@@ -14,9 +14,9 @@
   const empty = document.querySelector("#cart-empty");
   const footer = document.querySelector("#cart-footer");
   const subtotal = document.querySelector("#cart-subtotal");
-  const copyButton = document.querySelector("#cart-copy");
-  const message = document.querySelector("#cart-message");
-  const copyText = document.querySelector("#cart-copy-text");
+  const whatsappCheckout = document.querySelector("#cart-whatsapp");
+  const whatsappContact = whatsappCheckout.getAttribute("href");
+  const saiposCheckout = document.querySelector("#cart-checkout");
   const live = document.querySelector("#cart-live");
   const lineTemplate = document.querySelector("#cart-item-template");
   const feedbackTimers = new WeakMap();
@@ -41,6 +41,10 @@
     }
   }
 
+  function saiposProductUrl(path) {
+    return `${saiposHome}/${path}`;
+  }
+
   function makeLine(path, quantity) {
     const item = catalog.get(path);
     const row = lineTemplate.content.firstElementChild.cloneNode(true);
@@ -49,7 +53,7 @@
     const link = row.querySelector(".cart-item-name");
     row.dataset.path = path;
     link.textContent = item.name;
-    link.href = `${saiposHome}/${item.orderPath}`;
+    link.href = saiposProductUrl(path);
     link.setAttribute("aria-label", `Abrir ${item.name} na Saipos`);
     row.querySelector(".cart-item-price").textContent = price.format(item.price);
     row.querySelector(".cart-quantity span").textContent = quantity;
@@ -84,14 +88,25 @@
     const previousFocus = document.activeElement.closest("[data-change]");
     const previousRow = previousFocus?.closest(".cart-item");
     const previousIndex = previousRow ? [...list.children].indexOf(previousRow) : -1;
-    const rows = [...cart].map(([path, quantity]) => makeLine(path, quantity));
+    const items = [...cart];
+    const rows = items.map(([path, quantity]) => makeLine(path, quantity));
     list.replaceChildren(...rows);
-    const cents = [...cart].reduce((sum, [path, quantity]) =>
+    const cents = items.reduce((sum, [path, quantity]) =>
       sum + Math.round(catalog.get(path).price * 100) * quantity, 0
     );
     subtotal.textContent = price.format(cents / 100);
-    message.hidden = true;
-    copyText.hidden = true;
+
+    const orderMessage = [
+      "Olá, Callburger! Gostaria de fazer este pedido:",
+      "",
+      ...items.map(([path, quantity]) => `${quantity} × ${catalog.get(path).name}`),
+      "",
+      "Podem confirmar a disponibilidade e o valor final?"
+    ].join("\n");
+    whatsappCheckout.href = hasItems ? `${whatsappContact}?text=${encodeURIComponent(orderMessage)}` : whatsappContact;
+    const singleProduct = items.length === 1;
+    saiposCheckout.href = singleProduct ? saiposProductUrl(items[0][0]) : saiposHome;
+    saiposCheckout.textContent = singleProduct ? "Abrir produto na Saipos" : "Abrir cardápio na Saipos";
 
     if (previousRow) {
       const sameItem = rows.find(row => row.dataset.path === previousRow.dataset.path);
@@ -184,20 +199,6 @@
   list.addEventListener("click", event => {
     const button = event.target.closest("[data-change]");
     if (button) changeQuantity(button.closest(".cart-item").dataset.path, button.dataset.change);
-  });
-  copyButton.addEventListener("click", async () => {
-    const text = [...cart].map(([path, quantity]) => `${quantity} × ${catalog.get(path).name}`).join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      message.textContent = "Lista copiada.";
-    } catch {
-      copyText.value = text;
-      copyText.hidden = false;
-      copyText.focus();
-      copyText.select();
-      message.textContent = "Selecione a lista para copiar.";
-    }
-    message.hidden = false;
   });
   window.addEventListener("storage", event => {
     if (event.key !== storageKey && event.key !== null) return;

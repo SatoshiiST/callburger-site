@@ -265,8 +265,7 @@ figcaption { color: var(--muted); font-size: .875rem; margin-top: 8px; }
 .cart-footer { display: grid; gap: 10px; border-top: 1px solid var(--line); }
 .cart-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .cart-total strong { font-size: 1.25rem; color: var(--red-deep); white-space: nowrap; }
-.cart-note, .cart-message { color: var(--muted); font-size: .875rem; }
-.cart-copy-text { min-height: 70px; resize: vertical; padding: 8px; font: inherit; }
+.cart-note { color: var(--muted); font-size: .875rem; }
 .cart-flight {
   position: fixed; z-index: 20; display: grid; place-items: center; border-radius: 7px;
   overflow: hidden; pointer-events: none; color: var(--red); background: var(--white);
